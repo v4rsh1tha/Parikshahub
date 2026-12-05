@@ -1,0 +1,13 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/shared" },
+    { "path": "apps/application-service" },
+    { "path": "apps/exam-service" },
+    { "path": "apps/result-service" },
+    { "path": "apps/simulators" },
+    { "path": "workers/admit-card-worker" },
+    { "path": "workers/scoring-worker" },
+    { "path": "workers/notification-worker" }
+  ]
+}
