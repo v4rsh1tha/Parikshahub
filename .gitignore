@@ -3,3 +3,6 @@ dist/
 .env
 .pnpm-store/
 *.tsbuildinfo
+
+Parikshahub/
+**/src/generated/
