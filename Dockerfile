@@ -7,6 +7,8 @@ ENV PNPM_HOME="/pnpm" \
     CI=true \
     COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 
+RUN apt-get update -y && apt-get install -y openssl && rm -rf /var/lib/apt/lists/*
+
 RUN corepack enable && corepack prepare pnpm@10.34.9 --activate
 
 WORKDIR /repo
@@ -30,7 +32,9 @@ COPY packages packages
 COPY apps apps
 COPY workers workers
 
+RUN find packages apps workers -name "*.tsbuildinfo" -delete
 RUN pnpm -r run build
+RUN cp -r apps/application-service/src/generated apps/application-service/dist/generated && cp -r apps/exam-service/src/generated apps/exam-service/dist/generated && cp -r apps/result-service/src/generated apps/result-service/dist/generated
 
 FROM base AS runtime
 
@@ -39,3 +43,5 @@ WORKDIR /repo
 COPY --from=build /repo /repo
 
 CMD ["pnpm", "--filter", "@parikshahub/application-service", "start"]
+
+

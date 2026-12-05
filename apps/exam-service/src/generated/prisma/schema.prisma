@@ -1,0 +1,109 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+enum SeatAllocationStatus {
+  ALLOCATED
+  CANCELLED
+}
+
+enum AnswerSheetStatus {
+  UPLOADED
+  SCORING
+  SCORED
+  FAILED
+}
+
+enum OutboxStatus {
+  PENDING
+  PROCESSED
+  FAILED
+}
+
+model Exam {
+  id                  String           @id @default(uuid())
+  code                String           @unique
+  name                String
+  totalSeats          Int
+  registrationOpenAt  DateTime
+  registrationCloseAt DateTime
+  resultPublishAt     DateTime
+  createdAt           DateTime         @default(now())
+  centres             ExamCentre[]
+  seatAllocations     SeatAllocation[]
+  answerSheets        AnswerSheet[]
+}
+
+model ExamCentre {
+  id              String           @id @default(uuid())
+  examId          String
+  exam            Exam             @relation(fields: [examId], references: [id], onDelete: Cascade)
+  name            String
+  capacity        Int
+  allocatedCount  Int              @default(0)
+  seatAllocations SeatAllocation[]
+
+  @@index([examId])
+}
+
+model SeatAllocation {
+  id            String               @id @default(uuid())
+  examId        String
+  centreId      String
+  applicationId String               @unique
+  rollNumber    String               @unique
+  seatNumber    String
+  status        SeatAllocationStatus @default(ALLOCATED)
+  createdAt     DateTime             @default(now())
+  exam          Exam                 @relation(fields: [examId], references: [id], onDelete: Cascade)
+  centre        ExamCentre           @relation(fields: [centreId], references: [id], onDelete: Cascade)
+
+  @@index([examId])
+  @@index([centreId])
+}
+
+model AdmitCard {
+  id            String   @id @default(uuid())
+  applicationId String   @unique
+  rollNumber    String   @unique
+  storageKey    String
+  qrPayload     String
+  qrSignature   String
+  issuedAt      DateTime @default(now())
+}
+
+model AnswerSheet {
+  id            String            @id @default(uuid())
+  examId        String
+  applicationId String            @unique
+  rollNumber    String
+  storageKey    String
+  status        AnswerSheetStatus @default(UPLOADED)
+  uploadedAt    DateTime          @default(now())
+  exam          Exam              @relation(fields: [examId], references: [id], onDelete: Cascade)
+
+  @@index([examId])
+  @@index([status])
+}
+
+model OutboxEvent {
+  id            String       @id @default(uuid())
+  aggregateType String
+  aggregateId   String
+  eventType     String
+  payload       Json
+  correlationId String
+  status        OutboxStatus @default(PENDING)
+  attempts      Int          @default(0)
+  lastError     String?
+  createdAt     DateTime     @default(now())
+  processedAt   DateTime?
+
+  @@index([status, createdAt])
+}

@@ -4,16 +4,18 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc -b",
+    "build": "prisma generate && tsc -b",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "start": "node dist/index.js",
     "dev": "tsx watch src/index.ts"
   },
   "dependencies": {
     "@parikshahub/shared": "workspace:*",
+    "@prisma/client": "6.4.0",
     "cors": "^2.8.5",
     "express": "^4.21.2",
-    "pg": "^8.16.3"
+    "pg": "^8.16.3",
+    "prisma": "6.4.0"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",

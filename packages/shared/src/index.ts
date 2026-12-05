@@ -25,3 +25,6 @@ export type { HealthCheck, HealthRouteOptions } from "./http.js";
 export { startQueueWorker } from "./worker.js";
 export type { StartWorkerOptions } from "./worker.js";
 export { readPort, requireEnv } from "./env.js";
+export { startOutboxPoller } from "./outbox.js";
+export type { OutboxPollerOptions } from "./outbox.js";
+export { runStartupWithPrismaPush } from "./startup.js";

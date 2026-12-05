@@ -1,37 +1,46 @@
 import {
   correlationMiddleware,
+  createDeadLetterQueue,
   createLogger,
+  createQueue,
   createRedisConnection,
   getCurrentTime,
+  QUEUE_NAMES,
   readPort,
   redisHealthCheck,
   registerHealthRoute,
-  requireEnv,
+  runStartupWithPrismaPush,
+  startOutboxPoller,
   startServer,
 } from "@parikshahub/shared";
 import cors from "cors";
 import express from "express";
-import { Pool } from "pg";
+import { PrismaClient } from "./generated/prisma/index.js";
 
 const service = "result-service";
 const logger = createLogger(service);
 
 try {
   const port = readPort(3003);
-  const pool = new Pool({
-    connectionString: requireEnv("DATABASE_URL"),
-    connectionTimeoutMillis: 5_000,
-  });
-  pool.on("error", (error: Error) => {
-    logger.error({ err: error }, "postgres pool error");
+  const prisma = new PrismaClient();
+  const redis = createRedisConnection();
+  const deadLetterQueue = createDeadLetterQueue(redis);
+
+  const notificationQueue = createQueue(QUEUE_NAMES.notification, redis);
+
+  const outboxPoller = startOutboxPoller({
+    prisma,
+    deadLetterQueue,
+    logger,
+    getQueueForEvent: () => notificationQueue,
   });
 
-  const redis = createRedisConnection();
   const app = express();
   app.disable("x-powered-by");
   app.use(cors());
   app.use(express.json());
   app.use(correlationMiddleware);
+
   registerHealthRoute(app, {
     service,
     logger,
@@ -39,7 +48,7 @@ try {
       {
         name: "postgres",
         run: async () => {
-          await pool.query("SELECT 1");
+          await prisma.$queryRawUnsafe("SELECT 1");
         },
       },
       redisHealthCheck(redis),
@@ -47,14 +56,19 @@ try {
     now: () => getCurrentTime(redis),
   });
 
-  startServer({
-    app,
-    port,
-    logger,
-    shutdown: async () => {
-      await pool.end();
-      await redis.quit();
-    },
+  runStartupWithPrismaPush(() => {
+    startServer({
+      app,
+      port,
+      logger,
+      shutdown: async () => {
+        outboxPoller.stop();
+        await prisma.$disconnect();
+        await notificationQueue.close();
+        await deadLetterQueue.close();
+        await redis.quit();
+      },
+    });
   });
 } catch (error) {
   logger.fatal({ err: error }, "startup failed");
