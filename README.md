@@ -1,42 +1,37 @@
 # ParikshaHub
 
-Exam platform monorepo. This step is the infrastructure skeleton: pnpm workspaces, shared logging and queues, and local Docker services. Exam workflows are not implemented yet.
+Distributed recruitment exam platform built for the Saptagiri State Recruitment Board assessment using isolated microservices, a transactional outbox, BullMQ workers, fault-injection simulators, and MinIO object storage.
 
-## Run
+## Quick Start (One Command)
+Prerequisites: Docker Desktop (or any container runtime with Docker Compose).
 
-Docker Compose is the supported fresh-clone path. It does not need a `.env` file.
+    docker compose up --build -d
 
-```bash
-docker compose up --build
-```
+Open **http://localhost:5173** once containers are healthy.
 
-| Service | Address |
-| --- | --- |
-| application-service | http://localhost:3001/health |
-| exam-service | http://localhost:3002/health |
-| result-service | http://localhost:3003/health |
-| simulators | http://localhost:3004/health |
-| frontend | http://localhost:5173 |
-| MinIO API | http://localhost:9000 |
-| MinIO console | http://localhost:9001 (`minioadmin` / `minioadmin`) |
-| Postgres | `localhost:5432` (`postgres` / `postgres`) |
-| Redis | `localhost:6379` |
+## Demo Logins
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| Admin | `admin@parikshahub.local` | `admin123` |
+| Candidate | `candidate@parikshahub.local` | `candidate123` |
 
-Workers do not publish ports, so they can be scaled:
+## Tests, Scenario Runner & Load Test
 
-```bash
-docker compose up --build --scale admit-card-worker=3 --scale scoring-worker=3 --scale notification-worker=3
-```
+    node scripts/scenario-runner.mjs --seed=43
+    node scripts/scenarios-2-7-10.mjs --seed=43
+    node scripts/load-test.mjs
 
-`infra/init-dbs.sql` creates `application_db`, `exam_db`, and `result_db` the first time the Postgres volume is empty. Each API receives only its own `DATABASE_URL`.
+## Scaling & Fault Testing
 
-## Host toolchain
+    docker compose up -d --scale admit-card-worker=3 --scale scoring-worker=2
+    docker compose kill admit-card-worker && docker compose up -d admit-card-worker
 
-Node.js 24 and pnpm 10.34.9 (`packageManager` in the root `package.json`).
+## Live Deployment & Walkthrough Video
+* **Live URL:** _<To HTTPS added after be deploy>_
+* **Walkthrough Video (<= 3 min):** _<To added after be recording>_
 
-```bash
-corepack pnpm install
-corepack pnpm build
-```
-
-Copy `.env.example` to `.env` only when a process runs on the host against the published ports. Containers ignore that file and use Docker network hostnames.
+## Documentation Index
+* [`docs/solution.md`](docs/solution.md) — Requirements, conflicts, architecture, ADRs, scenario table, limitations, AI usage
+* [`docs/openapi.yaml`](docs/openapi.yaml) — OpenAPI 3.0 spec for all HTTP endpoints
+* [`docs/events.md`](docs/events.md) — Event & queue catalogue, payloads, retry & DLQ rules
+* [`docs/operations.md`](docs/operations.md) — Load test numbers, scaling, failure modes, monitoring & cost
