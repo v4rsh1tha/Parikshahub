@@ -28,3 +28,6 @@ export { readPort, requireEnv } from "./env.js";
 export { startOutboxPoller } from "./outbox.js";
 export type { OutboxPollerOptions } from "./outbox.js";
 export { runStartupWithPrismaPush } from "./startup.js";
+
+export { hashPassword, requireAuth, signJwt, verifyJwt, verifyPassword } from "./auth.js";
+export type { AuthenticatedRequest, AuthUser, UserRole } from "./auth.js";

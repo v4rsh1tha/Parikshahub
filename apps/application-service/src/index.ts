@@ -17,6 +17,7 @@ import {
 import cors from "cors";
 import express from "express";
 import { PrismaClient } from "./generated/prisma/index.js";
+import { registerAuthRoutes, seedDefaultAdmin } from "./authRoutes.js";
 
 const service = "application-service";
 const logger = createLogger(service);
@@ -70,6 +71,8 @@ try {
     ],
     now: () => getCurrentTime(redis),
   });
+
+  registerAuthRoutes(app, prisma);
 
   // 1. Create Application (Idempotent via Idempotency-Key header)
   app.post("/applications", async (req, res) => {
@@ -398,6 +401,7 @@ try {
   });
 
   runStartupWithPrismaPush(() => {
+    void seedDefaultAdmin(prisma).catch((err) => logger.error({ err }, "admin seed failed"));
     startServer({
       app,
       port,
@@ -416,3 +420,4 @@ try {
   logger.fatal({ err: error }, "startup failed");
   process.exit(1);
 }
+

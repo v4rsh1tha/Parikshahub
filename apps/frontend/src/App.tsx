@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 
 const API = {
-  application: "http://localhost:3001",
-  exam: "http://localhost:3002",
-  result: "http://localhost:3003",
-  simulator: "http://localhost:3004",
-  minio: "http://localhost:9000",
+  application: import.meta.env.VITE_APPLICATION_URL || "http://localhost:3001",
+  exam: import.meta.env.VITE_EXAM_URL || "http://localhost:3002",
+  result: import.meta.env.VITE_RESULT_URL || "http://localhost:3003",
+  simulator: import.meta.env.VITE_SIMULATOR_URL || "http://localhost:3004",
+  minio: import.meta.env.VITE_MINIO_URL || "http://localhost:9000",
 } as const;
 
 type Tab = "applications" | "exams" | "results" | "system";
@@ -917,3 +917,4 @@ export function App() {
     </div>
   );
 }
+
