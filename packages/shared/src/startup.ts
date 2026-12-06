@@ -9,7 +9,7 @@ export async function runStartupWithPrismaPush(
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
       logger.info({ attempt, maxRetries }, "running prisma db push --skip-generate...");
-      execSync("npx prisma db push --skip-generate", {
+      execSync("npx prisma db push --skip-generate --accept-data-loss", {
         stdio: "inherit",
         env: process.env,
       });
