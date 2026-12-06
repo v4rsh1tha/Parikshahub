@@ -1,0 +1,69 @@
+openapi: 3.0.3
+info:
+  title: ParikshaHub API
+  version: 1.0.0
+servers:
+  - url: http://localhost:3001
+    description: application-service
+  - url: http://localhost:3002
+    description: exam-service
+  - url: http://localhost:3003
+    description: result-service
+  - url: http://localhost:3004
+    description: simulators
+paths:
+  /auth/register:
+    post:
+      summary: Register a candidate account
+      responses: { "201": { description: Created } }
+  /auth/login:
+    post:
+      summary: Authenticate and receive JWT
+      responses: { "200": { description: OK } }
+  /auth/me:
+    get:
+      summary: Return current authenticated user
+      responses: { "200": { description: OK }, "401": { description: Unauthorized } }
+  /applications:
+    get:
+      summary: List applications (ADMIN sees all; CANDIDATE sees own)
+      responses: { "200": { description: OK } }
+    post:
+      summary: Create application (requires Idempotency-Key header)
+      responses: { "201": { description: Created }, "200": { description: Idempotent replay } }
+  /applications/{id}:
+    get:
+      summary: Get single application (enforces Invariant 10)
+      responses: { "200": { description: OK }, "403": { description: Forbidden } }
+  /applications/{id}/pay:
+    post:
+      summary: Pay exam fee idempotently
+      responses: { "200": { description: Paid } }
+  /exams/{id}/allocate:
+    post:
+      summary: Run deterministic centre allocation (Scenario 2)
+      responses: { "200": { description: Allocation + SHA-256 checksum } }
+  /hubs/uploads/init:
+    post:
+      summary: Initialize or resume chunked hub upload (Scenario 7)
+      responses: { "201": { description: Created }, "200": { description: Resumed or duplicate } }
+  /hubs/uploads/{batchId}/chunks/{chunkIndex}:
+    put:
+      summary: Upload a chunk for an active batch
+      responses: { "200": { description: Chunk recorded } }
+  /hubs/uploads/{batchId}/complete:
+    post:
+      summary: Finalize chunked hub upload idempotently
+      responses: { "200": { description: Completed } }
+  /exams/{id}/answer-keys:
+    post:
+      summary: Store versioned answer key (Scenario 10)
+      responses: { "201": { description: Stored } }
+  /exams/{id}/rescore:
+    post:
+      summary: Re-score sheets, normalise across shifts, and return score diffs
+      responses: { "200": { description: Re-scored results } }
+  /exams/{id}/merit-list:
+    get:
+      summary: Fetch published merit list
+      responses: { "200": { description: OK } }
