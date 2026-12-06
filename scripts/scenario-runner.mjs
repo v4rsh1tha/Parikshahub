@@ -1,4 +1,4 @@
-import assert from "node:assert/strict";
+﻿import assert from "node:assert/strict";
 
 const API = {
   app: process.env.APPLICATION_URL || "http://localhost:3001",
@@ -10,6 +10,7 @@ const API = {
 
 const seedArg = process.argv.find((a) => a.startsWith("--seed="));
 const seed = seedArg ? seedArg.split("=")[1] : String(Date.now());
+const runId = Date.now().toString(36);
 
 async function req(url, opts = {}) {
   const res = await fetch(url, {
@@ -68,14 +69,14 @@ async function run() {
   });
 
   const examCode = `SCEN-${seed}`;
-  const idempKey = `idem-${seed}`;
+  const idempKey = `idem-${seed}-${runId}`;
   const create1 = await req(`${API.app}/applications`, {
     method: "POST",
     headers: { "Idempotency-Key": idempKey },
     body: JSON.stringify({
       examId: examCode,
       candidateName: `Candidate ${seed}`,
-      candidateEmail: `cand-${seed}@example.com`,
+      candidateEmail: `cand-${seed}-${runId}@example.com`,
       candidatePhone: "9876543210",
     }),
   });
@@ -89,7 +90,7 @@ async function run() {
     body: JSON.stringify({
       examId: examCode,
       candidateName: `Candidate ${seed}`,
-      candidateEmail: `cand-${seed}@example.com`,
+      candidateEmail: `cand-${seed}-${runId}@example.com`,
       candidatePhone: "9876543210",
     }),
   });

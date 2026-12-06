@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
+﻿import { useCallback, useEffect, useState } from "react";
 
+const isLocal = ["localhost","127.0.0.1"].includes(window.location.hostname);
 const API = {
-  application: "https://parikshahub-application.onrender.com",
-  exam: "https://parikshahub-exam.onrender.com",
-  result: "https://parikshahub-result.onrender.com",
-  simulator: "https://parikshahub-simulators.onrender.com",
+  application: isLocal ? "http://localhost:3001" : "https://parikshahub-application.onrender.com",
+  exam: isLocal ? "http://localhost:3002" : "https://parikshahub-exam.onrender.com",
+  result: isLocal ? "http://localhost:3003" : "https://parikshahub-result.onrender.com",
+  simulator: isLocal ? "http://localhost:3004" : "https://parikshahub-simulators.onrender.com",
   minio: import.meta.env.VITE_MINIO_URL || "http://localhost:9000",
 } as const;
 
@@ -508,7 +509,7 @@ export function App() {
                       <tr key={a.id}>
                         <td className="py-2.5 pr-3">
                           <div className="font-medium">{a.candidateName}</div>
-                          <div className="font-mono text-xs text-slate-500">{a.id.slice(0, 8)}…</div>
+                          <div className="font-mono text-xs text-slate-500">{a.id.slice(0, 8)}â€¦</div>
                         </td>
                         <td className="py-2.5 pr-3">{a.examId}</td>
                         <td className="py-2.5 pr-3">
@@ -516,7 +517,7 @@ export function App() {
                             {a.status}
                           </span>
                         </td>
-                        <td className="py-2.5 pr-3 font-mono text-xs">{a.rollNumber ?? "—"}</td>
+                        <td className="py-2.5 pr-3 font-mono text-xs">{a.rollNumber ?? "â€”"}</td>
                         <td className="py-2.5">
                           {a.status === "PAYMENT_PENDING" ? (
                             <button
@@ -524,7 +525,7 @@ export function App() {
                               onClick={() => void handlePay(a.id)}
                               className="rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-700"
                             >
-                              Pay ₹500
+                              Pay â‚¹500
                             </button>
                           ) : a.admitCardKey ? (
                             <a
@@ -536,7 +537,7 @@ export function App() {
                               View Admit Card
                             </a>
                           ) : (
-                            <span className="text-xs text-slate-400">Processing…</span>
+                            <span className="text-xs text-slate-400">Processingâ€¦</span>
                           )}
                         </td>
                       </tr>
@@ -596,7 +597,7 @@ export function App() {
                 >
                   {exams.map((ex) => (
                     <option key={ex.id} value={ex.id}>
-                      {ex.code} — {ex.name}
+                      {ex.code} â€” {ex.name}
                     </option>
                   ))}
                 </select>
@@ -692,7 +693,7 @@ export function App() {
                 >
                   {exams.map((ex) => (
                     <option key={ex.id} value={ex.id}>
-                      {ex.code} — {ex.name}
+                      {ex.code} â€” {ex.name}
                     </option>
                   ))}
                 </select>
@@ -827,7 +828,7 @@ export function App() {
                     <div key={key} className="space-y-2 rounded-lg border border-slate-200 p-4">
                       <h3 className="font-semibold capitalize">{key}</h3>
                       <label className="block text-xs text-slate-600">
-                        Fail Rate (0–1)
+                        Fail Rate (0â€“1)
                         <input
                           type="number"
                           step="0.1"
