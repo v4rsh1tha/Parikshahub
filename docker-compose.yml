@@ -73,7 +73,7 @@ services:
       MINIO_ROOT_PASSWORD: minioadmin
     entrypoint: ["/bin/sh", "-c"]
     command:
-      - mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD" && mc mb --ignore-existing local/admit-cards && mc mb --ignore-existing local/answer-sheets
+      - mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD" && mc mb --ignore-existing local/admit-cards && mc mb --ignore-existing local/answer-sheets && mc anonymous set download local/admit-cards
     restart: "no"
 
   application-service:
@@ -225,3 +225,4 @@ volumes:
   postgres_data:
   redis_data:
   minio_data:
+

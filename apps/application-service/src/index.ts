@@ -13,6 +13,8 @@ import {
   runStartupWithPrismaPush,
   startOutboxPoller,
   startServer,
+  requireAuth,
+  type AuthenticatedRequest,
 } from "@parikshahub/shared";
 import cors from "cors";
 import express from "express";
@@ -116,9 +118,11 @@ try {
   });
 
   // 2. List & Get Applications
-  app.get("/applications", async (_req, res) => {
+  app.get("/applications", requireAuth(), async (req: AuthenticatedRequest, res) => {
     try {
+      const where = req.user?.role === "CANDIDATE" ? { candidateEmail: req.user.email } : undefined;
       const apps = await prisma.application.findMany({
+        where,
         include: { payments: true },
         orderBy: { createdAt: "desc" },
       });
@@ -129,7 +133,7 @@ try {
     }
   });
 
-  app.get("/applications/:id", async (req, res) => {
+  app.get("/applications/:id", requireAuth(), async (req: AuthenticatedRequest, res) => {
     try {
       const application = await prisma.application.findUnique({
         where: { id: req.params.id },
@@ -137,6 +141,10 @@ try {
       });
       if (!application) {
         res.status(404).json({ error: "Application not found" });
+        return;
+      }
+      if (req.user?.role === "CANDIDATE" && application.candidateEmail.toLowerCase() !== req.user.email.toLowerCase()) {
+        res.status(403).json({ error: "Forbidden: cannot view another candidate's application" });
         return;
       }
       res.json({ application: withAdmitCardKey(application) });
@@ -420,4 +428,5 @@ try {
   logger.fatal({ err: error }, "startup failed");
   process.exit(1);
 }
+
 

@@ -17,6 +17,7 @@ import {
 import cors from "cors";
 import express from "express";
 import { PrismaClient } from "./generated/prisma/index.js";
+import { registerScenarioRoutes } from "./scenarioRoutes.js";
 
 const service = "exam-service";
 const logger = createLogger(service);
@@ -47,6 +48,7 @@ try {
   app.use(cors());
   app.use(express.json());
   app.use(correlationMiddleware);
+  registerScenarioRoutes(app, redis);
 
   registerHealthRoute(app, {
     service,
@@ -264,3 +266,4 @@ try {
   logger.fatal({ err: error }, "startup failed");
   process.exit(1);
 }
+

@@ -123,7 +123,7 @@ export function App() {
 
   const loadApplications = useCallback(async () => {
     try {
-      const res = await fetch(`${API.application}/applications`);
+      const token = localStorage.getItem("ph_token"); const res = await fetch(`${API.application}/applications`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
       if (!res.ok) return;
       const data = (await res.json()) as { applications: Application[] };
       setApplications(data.applications ?? []);
@@ -917,4 +917,5 @@ export function App() {
     </div>
   );
 }
+
 
