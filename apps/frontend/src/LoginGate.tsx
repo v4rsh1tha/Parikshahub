@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 
-const AUTH_API = import.meta.env.VITE_APPLICATION_URL || "http://localhost:3001";
+const AUTH_API = "https://parikshahub-application.onrender.com";
 
 interface AuthUser {
   id?: string;
@@ -64,7 +64,7 @@ export function LoginGate({ children }: { children: ReactNode }) {
   if (checking) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-100 text-sm text-slate-600">
-        Checking session…
+        Checking sessionï¿½
       </div>
     );
   }
@@ -155,7 +155,7 @@ export function LoginGate({ children }: { children: ReactNode }) {
       <div className="bg-slate-900 px-6 py-2 text-xs text-slate-200">
         <div className="mx-auto flex max-w-6xl items-center justify-between">
           <span>
-            Signed in as <strong>{user.name}</strong> ({user.email}) —{" "}
+            Signed in as <strong>{user.name}</strong> ({user.email}) ï¿½{" "}
             <span className="rounded bg-indigo-500/30 px-1.5 py-0.5 font-mono text-[11px] text-indigo-200">
               {user.role}
             </span>

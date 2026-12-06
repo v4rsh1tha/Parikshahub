@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 
 const API = {
-  application: import.meta.env.VITE_APPLICATION_URL || "http://localhost:3001",
-  exam: import.meta.env.VITE_EXAM_URL || "http://localhost:3002",
-  result: import.meta.env.VITE_RESULT_URL || "http://localhost:3003",
-  simulator: import.meta.env.VITE_SIMULATOR_URL || "http://localhost:3004",
+  application: "https://parikshahub-application.onrender.com",
+  exam: "https://parikshahub-exam.onrender.com",
+  result: "https://parikshahub-result.onrender.com",
+  simulator: "https://parikshahub-simulators.onrender.com",
   minio: import.meta.env.VITE_MINIO_URL || "http://localhost:9000",
 } as const;
 
